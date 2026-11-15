@@ -12,7 +12,7 @@ The Wellfound auto-apply runner operates both as an **interactive Chrome Extensi
 
 - **Real-Time On-Screen HUD:** Displays live submission counts, skipped roles, inspected jobs, pacing countdowns, and an instant **Stop** button directly inside your Wellfound tab.
 - **Dry Run & Live Run Modes:** Preview form filling without submitting, or enable live submissions. The daily cap cannot exceed 50 and live runs wait at least 60 seconds between submissions.
-- **Profile based answers:** Fills contact and resume fields from the saved profile. Work eligibility, sponsorship, relocation, salary, availability, and experience answers are used only when you set them. Unknown required questions cause that listing to be skipped.
+- **Profile-based answers:** Fills contact and resume fields from the saved profile. Work eligibility, sponsorship, relocation, salary, availability, and experience answers are used only when you set them. Unknown required questions cause that listing to be skipped.
 - **Cover note:** Uses your configured template or a short note based on your saved summary and skills.
 - **Automatic Tracker Sync:** All submitted applications are automatically synced to your private Apply Desk dashboard.
 - **Duplicate Protection:** Tracks submitted listing URLs locally and skips duplicates.
