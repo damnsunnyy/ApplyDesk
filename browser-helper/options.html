@@ -62,7 +62,7 @@
       </label>
 
       <label>Blocked job title keywords (one per line)
-        <textarea name="wellfoundBlocklist" rows="3" placeholder="senior&#10;principal&#10;director&#10;manager&#10;lead&#10;staff&#10;architect&#10;intern"></textarea>
+        <textarea name="wellfoundBlocklist" rows="3" placeholder="senior&#10;principal&#10;director&#10;manager&#10;lead&#10;staff&#10;architect"></textarea>
       </label>
 
       <label>Blocked company names (one per line, optional)
@@ -127,7 +127,9 @@
         </label>
       </div>
 
-      <label><input name="wellfoundAutoRun" type="checkbox">Run automatically once each day while Chrome is open</label>
+      <label><input name="wellfoundLiveEnabled" type="checkbox">Enable live Wellfound submissions (only after reviewing every profile answer)</label>
+      <p class="help">Live submissions are off by default. Unknown required questions are skipped. Do not enable until your work eligibility, sponsorship, relocation, experience and compensation answers are accurate.</p>
+      <label><input name="wellfoundAutoRun" type="checkbox">Run automatically once each day while Chrome is open (requires live submissions enabled)</label>
       <label>Daily scheduled start time<input name="wellfoundScheduleTime" type="time" value="09:00"></label>
 
       <h2>Other job sites</h2>

@@ -9,9 +9,9 @@ const defaultProfile = {
 
 const defaultAutomation = {
   wellfoundKeywords: [
-    'software developer', 'software engineer', 'web developer', 'frontend', 'backend', 'full stack', 'react', 'javascript', 'typescript', 'python', 'business analyst', 'project coordinator'
+    'software developer', 'software engineer', 'web developer', 'frontend', 'backend', 'full stack', 'react', 'javascript', 'typescript', 'python', 'business analyst', 'project coordinator', 'software engineer intern', 'data science intern', 'machine learning intern', 'junior software engineer', 'graduate software engineer'
   ],
-  wellfoundBlocklist: ['senior', 'principal', 'director', 'manager', 'lead', 'intern', 'staff', 'architect'],
+  wellfoundBlocklist: ['senior', 'principal', 'director', 'manager', 'lead', 'staff', 'architect'],
   wellfoundCompanyBlocklist: [],
   workAuthorization: '',
   visaSponsorship: '',
@@ -24,6 +24,7 @@ const defaultAutomation = {
   wellfoundDelayMin: 60,
   wellfoundDelayMax: 150,
   wellfoundAutoRun: false,
+  wellfoundLiveEnabled: false,
   wellfoundScheduleTime: '09:00',
   autoSubmit: false,
   domains: []
@@ -57,6 +58,8 @@ function writeSettingsToForm(profile = {}, automation = {}) {
   setVal('domains', (a.domains || []).join('\n'));
   const autoRunEl = document.querySelector('[name="wellfoundAutoRun"]');
   if (autoRunEl) autoRunEl.checked = Boolean(a.wellfoundAutoRun);
+  const liveEnabledEl = document.querySelector('[name="wellfoundLiveEnabled"]');
+  if (liveEnabledEl) liveEnabledEl.checked = Boolean(a.wellfoundLiveEnabled);
   const autoSubmitEl = document.querySelector('[name="autoSubmit"]');
   if (autoSubmitEl) autoSubmitEl.checked = Boolean(a.autoSubmit);
 }
@@ -234,6 +237,7 @@ document.querySelector('#profile-form').addEventListener('submit', async event =
     wellfoundDelayMin: Math.max(60, Number(formData.get('wellfoundDelayMin')) || 60),
     wellfoundDelayMax: Math.max(Math.max(60, Number(formData.get('wellfoundDelayMin')) || 60), Number(formData.get('wellfoundDelayMax')) || 150),
     wellfoundAutoRun: formData.has('wellfoundAutoRun'),
+    wellfoundLiveEnabled: formData.has('wellfoundLiveEnabled'),
     wellfoundScheduleTime: String(formData.get('wellfoundScheduleTime') || '09:00'),
     autoSubmit: formData.has('autoSubmit'),
     domains: String(formData.get('domains') || '').split(/[\n,]/).map(v => v.trim().toLowerCase()).filter(Boolean),
@@ -251,7 +255,7 @@ document.querySelector('#profile-form').addEventListener('submit', async event =
   await chrome.storage.local.set({ profile, automation, profilePresets, activeProfileId });
   chrome.runtime.sendMessage({
     type: 'wellfound-schedule',
-    enabled: automation.wellfoundAutoRun,
+    enabled: automation.wellfoundAutoRun && automation.wellfoundLiveEnabled,
     time: automation.wellfoundScheduleTime
   });
 

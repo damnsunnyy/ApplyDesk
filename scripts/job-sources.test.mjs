@@ -21,12 +21,26 @@ test("accepts explicit India internships and entry-level hybrid roles", () => {
   assert.equal(classifyJob({ title: "Junior React Developer", location: "Bengaluru, India" }, profile).status, "eligible");
 });
 
-test("keeps generic remote jobs in review until India eligibility is confirmed", () => {
-  const result = classifyJob({ title: "Software Engineer Intern", location: "Remote" }, {
-    experiencePolicy: { allowedTerms: ["intern"] }, locationPolicy: { allowWorldwideRemote: false }
-  });
-  assert.equal(result.status, "review");
-  assert.match(result.reasons.join(" "), /India is an eligible location/);
+test("keeps generic remote and anywhere jobs in review until India eligibility is explicit", () => {
+  const profile = { experiencePolicy: { allowedTerms: ["intern"] }, locationPolicy: { allowWorldwideRemote: false } };
+  for (const description of ["Remote role", "Work from anywhere", "Anywhere in the world"]) {
+    const result = classifyJob({ title: "Software Engineer Intern", location: "Remote", description }, profile);
+    assert.equal(result.status, "review");
+    assert.match(result.reasons.join(" "), /India is an eligible location/);
+  }
+});
+
+test("accepts remote roles only when India eligibility is explicitly stated", () => {
+  const profile = { experiencePolicy: { allowedTerms: ["intern"] } };
+  for (const description of ["Remote - India", "This role is remote from India.", "Candidates must be located in India.", "Open to applicants based in India."]) {
+    assert.equal(classifyJob({ title: "Software Engineer Intern", location: "Remote", description }, profile).status, "eligible");
+  }
+});
+
+test("recognizes Indian states and additional cities", () => {
+  const profile = { experiencePolicy: { allowedTerms: ["junior"] } };
+  assert.equal(classifyJob({ title: "Junior Developer", location: "Pune, Maharashtra" }, profile).status, "eligible");
+  assert.equal(classifyJob({ title: "Junior Developer", location: "Indore, Madhya Pradesh" }, profile).status, "eligible");
 });
 
 test("excludes explicitly overseas-only and senior/management roles", () => {

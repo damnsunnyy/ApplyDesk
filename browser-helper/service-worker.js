@@ -23,7 +23,7 @@ async function openTracker(applications) {
 
 async function startScheduledRun() {
   const { profile = {}, automation = {}, wellfoundApplyState = {} } = await chrome.storage.local.get(['profile', 'automation', 'wellfoundApplyState']);
-  if (!automation.wellfoundAutoRun || !profile.name || !profile.email) return;
+  if (!automation.wellfoundAutoRun || automation.wellfoundLiveEnabled !== true || !profile.name || !profile.email) return;
 
   const today = new Date().toLocaleDateString('en-CA');
   const count = wellfoundApplyState.date === today ? Number(wellfoundApplyState.count) || 0 : 0;
@@ -87,6 +87,7 @@ async function startScheduledRun() {
     CV: cv,
     answers,
     dryRun: false,
+    liveConsent: automation.wellfoundLiveEnabled === true,
     maxApplications: remaining,
     titleKeywords,
     titleBlocklist,
@@ -129,7 +130,7 @@ chrome.runtime.onInstalled.addListener(async () => {
     automation.wellfoundDelayMax = Math.max(automation.wellfoundDelayMin, 60, Number(automation.wellfoundDelayMax) || 150);
     await chrome.storage.local.set({ automation, wellfoundAnswerDefaultsMigrated: true });
   }
-  if (automation.wellfoundAutoRun) await scheduleDaily(automation.wellfoundScheduleTime || '09:00');
+  if (automation.wellfoundAutoRun && automation.wellfoundLiveEnabled === true) await scheduleDaily(automation.wellfoundScheduleTime || '09:00');
 });
 
 chrome.runtime.onStartup.addListener(async () => {
@@ -140,7 +141,7 @@ chrome.runtime.onStartup.addListener(async () => {
 chrome.alarms.onAlarm.addListener(async alarm => {
   if (alarm.name !== DAILY_ALARM) return;
   const { automation = {} } = await chrome.storage.local.get('automation');
-  if (automation.wellfoundAutoRun) {
+  if (automation.wellfoundAutoRun && automation.wellfoundLiveEnabled === true) {
     try {
       await startScheduledRun();
     } catch (error) {
