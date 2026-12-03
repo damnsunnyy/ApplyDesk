@@ -21,6 +21,10 @@ The Wellfound auto-apply runner operates both as an **interactive Chrome Extensi
 
 ---
 
+## Separate local resume profiles
+
+The browser helper can keep Data Science & AI and Full Stack Software Development resumes in separate Chrome-local profiles. Import a private profile bundle in **Profile & Settings**; no resume or contact data needs to be committed to this repository. See [the browser helper guide](browser-helper/README.md#separate-resume-profiles).
+
 ## Quick Start: Wellfound Auto-Apply
 
 ### Option A: Chrome Extension (Recommended)
