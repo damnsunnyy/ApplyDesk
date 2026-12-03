@@ -133,6 +133,8 @@ export function scoreJob(job, profile = {}) {
   const roleTerms = (profile.roleTerms ?? []).map((term) => String(term).toLowerCase()).filter(Boolean);
   const skills = (profile.skills ?? []).map((term) => String(term).toLowerCase()).filter(Boolean);
   const excludeTerms = (profile.excludeTerms ?? []).map((term) => String(term).toLowerCase()).filter(Boolean);
+  const preferredLocations = (profile.preferredLocations ?? []).map((term) => String(term).toLowerCase()).filter(Boolean);
+  const workModes = (profile.workModes ?? []).map((term) => String(term).toLowerCase()).filter(Boolean);
   if (excludeTerms.some((term) => text.includes(term))) return 0;
 
   let score = 0;
@@ -141,6 +143,10 @@ export function scoreJob(job, profile = {}) {
   if (roleTerms.length) score += Math.round(50 * matchedRoles.length / roleTerms.length);
   if (skills.length) score += Math.round(40 * matchedSkills.length / skills.length);
   if (/remote|anywhere/i.test(job.location)) score += 10;
+  const locationText = String(job.location ?? "").toLowerCase();
+  const modeText = `${job.workplaceType ?? ""} ${job.location ?? ""}`.toLowerCase();
+  if (preferredLocations.some((term) => locationText.includes(term))) score += 5;
+  if (workModes.some((term) => modeText.includes(term))) score += 5;
   return Math.min(100, score);
 }
 

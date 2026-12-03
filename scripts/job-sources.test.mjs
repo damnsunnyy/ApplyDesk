@@ -33,3 +33,18 @@ test("deduplicates jobs by URL", () => {
   ];
   assert.equal(dedupeJobs(jobs).length, 2);
 });
+
+test("adds configured location and work-mode preferences to the match score", () => {
+  const score = scoreJob({
+    title: "Data Science Intern",
+    description: "Python, SQL and machine learning",
+    location: "Pune, India · Hybrid",
+    workplaceType: "Hybrid",
+  }, {
+    roleTerms: ["data science intern"],
+    skills: ["python", "sql", "machine learning"],
+    preferredLocations: ["India"],
+    workModes: ["hybrid"],
+  });
+  assert.equal(score, 100);
+});
