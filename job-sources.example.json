@@ -31,6 +31,16 @@
         "principal",
         "director",
         "manager"
+      ],
+      "preferredLocations": [
+        "India",
+        "Remote"
+      ],
+      "workModes": [
+        "remote",
+        "hybrid",
+        "on-site",
+        "onsite"
       ]
     },
     "software-development": {
@@ -64,18 +74,37 @@
         "principal",
         "director",
         "manager"
+      ],
+      "preferredLocations": [
+        "India",
+        "Remote"
+      ],
+      "workModes": [
+        "remote",
+        "hybrid",
+        "on-site",
+        "onsite"
       ]
     }
   },
   "boards": {
     "greenhouse": [
-      { "slug": "example-company", "company": "Example Company" }
+      {
+        "slug": "example-company",
+        "company": "Example Company"
+      }
     ],
     "lever": [
-      { "slug": "example-company", "company": "Example Company" }
+      {
+        "slug": "example-company",
+        "company": "Example Company"
+      }
     ],
     "ashby": [
-      { "slug": "example-company", "company": "Example Company" }
+      {
+        "slug": "example-company",
+        "company": "Example Company"
+      }
     ]
   }
 }
