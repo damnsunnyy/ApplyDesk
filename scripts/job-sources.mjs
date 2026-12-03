@@ -1,13 +1,7 @@
 #!/usr/bin/env node
 /**
- * Discover jobs from employer-hosted Greenhouse, Lever and Ashby public boards.
- *
- * This script only reads public job-posting APIs. It does not scrape LinkedIn,
- * Indeed, log into candidate accounts, or submit applications.
- *
- * Usage:
- *   node scripts/job-sources.mjs --config job-sources.json
- *   node scripts/job-sources.mjs --config job-sources.json --out data/jobs.json
+ * Discover jobs from public Greenhouse, Lever and Ashby employer boards.
+ * Discovery only: this script never submits applications.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -18,41 +12,32 @@ const REQUEST_TIMEOUT_MS = 15_000;
 const MAX_BOARDS_PER_PROVIDER = 30;
 
 function parseArgs(argv) {
-  const args = { config: "job-sources.json", out: "data/discovered-jobs.json", minScore: 0, profile: "data-science" };
+  const args = { config: "job-sources.json", out: "data/discovered-jobs.json", profile: "data-science", minScore: null };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--config" && argv[i + 1]) args.config = argv[++i];
     else if (argv[i] === "--out" && argv[i + 1]) args.out = argv[++i];
-    else if (argv[i] === "--min-score" && argv[i + 1]) args.minScore = Number(argv[++i]);
     else if (argv[i] === "--profile" && argv[i + 1]) args.profile = argv[++i];
+    else if (argv[i] === "--min-score" && argv[i + 1]) args.minScore = Number(argv[++i]);
     else if (argv[i] === "--help" || argv[i] === "-h") args.help = true;
     else throw new Error(`Unknown or incomplete argument: ${argv[i]}`);
   }
-  if (!Number.isFinite(args.minScore) || args.minScore < 0 || args.minScore > 100) {
+  if (args.minScore !== null && (!Number.isFinite(args.minScore) || args.minScore < 0 || args.minScore > 100)) {
     throw new Error("--min-score must be a number between 0 and 100");
   }
   return args;
 }
 
 function cleanText(value) {
-  return String(value ?? "")
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;|&#160;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/\s+/g, " ")
-    .trim();
+  return String(value ?? "").replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, " ").trim();
 }
 
 function safeSlug(value, provider) {
   const slug = String(value ?? "").trim();
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/.test(slug)) {
-    throw new Error(`Invalid ${provider} board identifier: ${slug}`);
-  }
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/.test(slug)) throw new Error(`Invalid ${provider} board identifier: ${slug}`);
   return slug;
 }
 
@@ -60,102 +45,126 @@ async function getJson(url) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetch(url, {
-      headers: { accept: "application/json", "user-agent": USER_AGENT },
-      signal: controller.signal,
-    });
+    const response = await fetch(url, { headers: { accept: "application/json", "user-agent": USER_AGENT }, signal: controller.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status} from ${new URL(url).hostname}`);
     return await response.json();
-  } finally {
-    clearTimeout(timer);
-  }
+  } finally { clearTimeout(timer); }
 }
 
 function normalizeJob(provider, board, raw) {
   const locationParts = Array.isArray(raw.location)
     ? raw.location.map((item) => item.name ?? item).filter(Boolean)
     : [raw.location?.name ?? raw.location].filter(Boolean);
-  const locations = locationParts.join(", ") || "Location not specified";
   const title = cleanText(raw.title ?? raw.text ?? raw.name);
-  const company = cleanText(raw.company?.name ?? raw.companyName ?? board.company ?? board.slug);
-  const description = cleanText(raw.content ?? raw.descriptionPlain ?? raw.description ?? "");
   const url = raw.absolute_url ?? raw.hostedUrl ?? raw.jobUrl ?? raw.url;
   if (!title || !url) return null;
-
   return {
     id: `${provider}:${board.slug}:${raw.id ?? encodeURIComponent(url)}`,
-    provider,
-    company,
-    title,
-    location: locations,
+    provider, company: cleanText(raw.company?.name ?? raw.companyName ?? board.company ?? board.slug),
+    title, location: locationParts.join(", ") || "Location not specified",
     workplaceType: raw.workplaceType ?? raw.workplace_type ?? null,
     employmentType: raw.employmentType ?? raw.employment_type ?? null,
     publishedAt: raw.updated_at ?? raw.publishedAt ?? raw.published_at ?? null,
-    url,
-    description: description.slice(0, 20_000),
+    url, description: cleanText(raw.content ?? raw.descriptionPlain ?? raw.description ?? "").slice(0, 20_000),
     discoveredAt: new Date().toISOString(),
   };
 }
 
 async function fetchGreenhouse(board) {
   const slug = safeSlug(board.slug, "Greenhouse");
-  const payload = await getJson(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs?content=true`);
-  return (payload.jobs ?? []).map((job) => normalizeJob("greenhouse", board, job)).filter(Boolean);
+  const data = await getJson(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs?content=true`);
+  return (data.jobs ?? []).map((job) => normalizeJob("greenhouse", board, job)).filter(Boolean);
 }
-
 async function fetchLever(board) {
   const slug = safeSlug(board.slug, "Lever");
-  const payload = await getJson(`https://api.lever.co/v0/postings/${encodeURIComponent(slug)}?mode=json`);
-  return (Array.isArray(payload) ? payload : []).map((job) => normalizeJob("lever", board, {
-    ...job,
-    title: job.text,
-    location: job.categories?.location,
-    content: [
-      job.descriptionPlain,
-      ...(job.lists ?? []).map((list) => `${list.text ?? ""} ${cleanText(list.content)}`),
-      job.additionalPlain,
-    ].filter(Boolean).join(" "),
+  const data = await getJson(`https://api.lever.co/v0/postings/${encodeURIComponent(slug)}?mode=json`);
+  return (Array.isArray(data) ? data : []).map((job) => normalizeJob("lever", board, {
+    ...job, title: job.text, location: job.categories?.location,
+    content: [job.descriptionPlain, ...(job.lists ?? []).map((list) => `${list.text ?? ""} ${cleanText(list.content)}`), job.additionalPlain].filter(Boolean).join(" "),
     employmentType: job.categories?.commitment,
   })).filter(Boolean);
 }
-
 async function fetchAshby(board) {
   const slug = safeSlug(board.slug, "Ashby");
-  const payload = await getJson(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}`);
-  return (payload.jobs ?? []).map((job) => normalizeJob("ashby", board, job)).filter(Boolean);
+  const data = await getJson(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}`);
+  return (data.jobs ?? []).map((job) => normalizeJob("ashby", board, job)).filter(Boolean);
 }
-
 const PROVIDERS = { greenhouse: fetchGreenhouse, lever: fetchLever, ashby: fetchAshby };
 
-export function scoreJob(job, profile = {}) {
-  const title = job.title.toLowerCase();
-  const text = `${job.title} ${job.description}`.toLowerCase();
-  const roleTerms = (profile.roleTerms ?? []).map((term) => String(term).toLowerCase()).filter(Boolean);
-  const skills = (profile.skills ?? []).map((term) => String(term).toLowerCase()).filter(Boolean);
-  const excludeTerms = (profile.excludeTerms ?? []).map((term) => String(term).toLowerCase()).filter(Boolean);
-  const preferredLocations = (profile.preferredLocations ?? []).map((term) => String(term).toLowerCase()).filter(Boolean);
-  const workModes = (profile.workModes ?? []).map((term) => String(term).toLowerCase()).filter(Boolean);
-  if (excludeTerms.some((term) => text.includes(term))) return 0;
+const normalize = (values = []) => values.map((value) => String(value).toLowerCase()).filter(Boolean);
+const includesAny = (text, terms) => terms.some((term) => text.includes(term));
 
-  let score = 0;
-  const matchedRoles = roleTerms.filter((term) => title.includes(term));
-  const matchedSkills = skills.filter((term) => text.includes(term));
-  if (roleTerms.length) score += Math.round(50 * matchedRoles.length / roleTerms.length);
-  if (skills.length) score += Math.round(40 * matchedSkills.length / skills.length);
-  if (/remote|anywhere/i.test(job.location)) score += 10;
-  const locationText = String(job.location ?? "").toLowerCase();
-  const modeText = `${job.workplaceType ?? ""} ${job.location ?? ""}`.toLowerCase();
-  if (preferredLocations.some((term) => locationText.includes(term))) score += 5;
-  if (workModes.some((term) => modeText.includes(term))) score += 5;
-  return Math.min(100, score);
+export function scoreJob(job, profile = {}) {
+  const title = String(job.title ?? "").toLowerCase();
+  const text = `${job.title ?? ""} ${job.description ?? ""}`.toLowerCase();
+  const roles = normalize(profile.roleTerms);
+  const skills = normalize(profile.skills);
+  const excluded = normalize(profile.excludeTerms);
+  if (includesAny(title, excluded)) return 0;
+  const roleScore = roles.some((term) => title.includes(term)) ? 60 : 0;
+  const skillScore = skills.length ? 40 * skills.filter((term) => text.includes(term)).length / skills.length : 0;
+  return Math.min(100, Math.round(roleScore + skillScore));
+}
+
+/**
+ * "eligible" requires clear evidence for both India eligibility and early-career fit.
+ * Ambiguous postings are kept in reviewJobs, never silently treated as eligible.
+ */
+export function classifyJob(job, profile = {}) {
+  const title = String(job.title ?? "").toLowerCase();
+  const location = String(job.location ?? "").toLowerCase();
+  const workplace = String(job.workplaceType ?? "").toLowerCase();
+  const description = String(job.description ?? "").toLowerCase();
+  const all = `${title} ${location} ${workplace} ${description}`;
+  const reasons = [];
+
+  const exp = profile.experiencePolicy ?? {};
+  const positiveExperience = normalize(exp.allowedTerms ?? [
+    "intern", "internship", "entry-level", "entry level", "junior", "graduate", "new grad", "fresher"
+  ]);
+  const excludedSeniority = normalize(exp.excludedTerms ?? [
+    "senior", "staff", "principal", "lead", "manager", "management", "director", "head of", "vice president", " vp "
+  ]);
+  const explicitIntern = /\b(intern|internship)\b/.test(title);
+  const managementTitle = /\b(manager|management|director|head|vice president|vp)\b/.test(title);
+  const seniorTitle = /\b(senior|staff|principal|lead)\b/.test(title);
+  const hasEarlyCareerSignal = includesAny(title, positiveExperience);
+  if (managementTitle || (seniorTitle && !explicitIntern) || includesAny(title, excludedSeniority.filter((term) => !["lead"].includes(term)))) {
+    return { status: "excluded", reasons: ["Role appears senior or management-level."] };
+  }
+  if (!hasEarlyCareerSignal) reasons.push("Early-career level is not explicit in the job title.");
+
+  const indiaTerms = normalize(profile.locationPolicy?.indiaTerms ?? [
+    "india", "pune", "mumbai", "bengaluru", "bangalore", "hyderabad", "delhi", "gurugram", "gurgaon", "noida", "chennai", "kolkata", "ahmedabad", "jaipur", "kochi"
+  ]);
+  const remoteTerms = normalize(profile.locationPolicy?.remoteTerms ?? ["remote", "work from home", "anywhere"]);
+  const hasIndia = includesAny(location, indiaTerms);
+  const isRemote = includesAny(`${location} ${workplace}`, remoteTerms);
+  const saysRemoteIndiaAllowed = /remote.{0,50}(india|indian)|(?:india|indian).{0,50}remote|work from anywhere|anywhere in the world/i.test(description);
+  const explicitOtherCountry = /\b(united states|usa|us only|canada|uk only|united kingdom|europe only|singapore only|australia only)\b/i.test(location);
+
+  if (hasIndia) {
+    // India-based roles, including explicitly hybrid/on-site roles, meet the location rule.
+  } else if (isRemote && (saysRemoteIndiaAllowed || profile.locationPolicy?.allowWorldwideRemote === true)) {
+    reasons.push("Remote role appears open to India; confirm country eligibility on the employer page.");
+  } else if (explicitOtherCountry) {
+    return { status: "excluded", reasons: ["Posting is explicitly restricted to another country/region."] };
+  } else if (isRemote) {
+    reasons.push("Remote is stated, but the posting does not confirm that India is an eligible location.");
+  } else {
+    reasons.push("India location or India eligibility is not confirmed.");
+  }
+
+  const locationConfirmed = hasIndia;
+  const experienceConfirmed = hasEarlyCareerSignal;
+  if (locationConfirmed && experienceConfirmed) return { status: "eligible", reasons: ["India location and early-career role are explicit."] };
+  return { status: "review", reasons };
 }
 
 export function dedupeJobs(jobs) {
   const seen = new Set();
   return jobs.filter((job) => {
-    const key = job.url?.toLowerCase() || [
-      job.company, job.title, job.location,
-    ].join("|").toLowerCase();
+    const key = job.url?.toLowerCase() || [job.company, job.title, job.location].join("|").toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -168,28 +177,19 @@ async function main() {
     console.log("Usage: node scripts/job-sources.mjs [--config job-sources.json] [--profile data-science|software-development] [--out data/discovered-jobs.json] [--min-score 0]");
     return;
   }
-
   const config = JSON.parse(await readFile(resolve(args.config), "utf8"));
-  const boards = config.boards ?? {};
-  const jobs = [];
-  const errors = [];
-
-  for (const [providerName, providerBoards] of Object.entries(boards)) {
+  const profile = config.profiles?.[args.profile];
+  if (!profile) throw new Error(`Profile not found: ${args.profile}`);
+  const minScore = args.minScore ?? profile.minScore ?? 25;
+  const jobs = [], errors = [];
+  for (const [providerName, boards] of Object.entries(config.boards ?? {})) {
     const provider = PROVIDERS[providerName.toLowerCase()];
-    if (!provider) {
-      errors.push({ provider: providerName, error: "Unsupported provider. Use greenhouse, lever, or ashby." });
+    if (!provider) { errors.push({ provider: providerName, error: "Unsupported provider." }); continue; }
+    if (!Array.isArray(boards) || boards.length > MAX_BOARDS_PER_PROVIDER) {
+      errors.push({ provider: providerName, error: `Boards must be an array of at most ${MAX_BOARDS_PER_PROVIDER} entries.` });
       continue;
     }
-    if (!Array.isArray(providerBoards)) {
-      errors.push({ provider: providerName, error: "Provider boards must be an array." });
-      continue;
-    }
-    if (providerBoards.length > MAX_BOARDS_PER_PROVIDER) {
-      errors.push({ provider: providerName, error: `Limit is ${MAX_BOARDS_PER_PROVIDER} boards per provider per run.` });
-      continue;
-    }
-
-    for (const board of providerBoards) {
+    for (const board of boards) {
       try {
         const found = await provider(board);
         jobs.push(...found);
@@ -201,30 +201,25 @@ async function main() {
     }
   }
 
-  const profile = config.profiles?.[args.profile] ?? config.profile ?? {};
-  if (!profile) throw new Error(`Profile not found: ${args.profile}`);
-  const uniqueJobs = dedupeJobs(jobs)
-    .map((job) => ({ ...job, matchScore: scoreJob(job, profile) }))
-    .filter((job) => job.matchScore >= args.minScore)
-    .sort((a, b) => b.matchScore - a.matchScore);
-
+  const scored = dedupeJobs(jobs).map((job) => ({
+    ...job, matchScore: scoreJob(job, profile), ...classifyJob(job, profile)
+  })).filter((job) => job.matchScore >= minScore);
+  const eligibleJobs = scored.filter((job) => job.status === "eligible").sort((a, b) => b.matchScore - a.matchScore);
+  const reviewJobs = scored.filter((job) => job.status === "review").sort((a, b) => b.matchScore - a.matchScore);
   const output = {
-    generatedAt: new Date().toISOString(),
-    totalDiscovered: jobs.length,
-    totalUnique: uniqueJobs.length,
-    errors,
-    jobs: uniqueJobs,
+    generatedAt: new Date().toISOString(), profile: args.profile, minScore,
+    totalDiscovered: jobs.length, totalUnique: dedupeJobs(jobs).length,
+    totalEligible: eligibleJobs.length, totalNeedsReview: reviewJobs.length,
+    totalExcluded: scored.filter((job) => job.status === "excluded").length,
+    errors, jobs: eligibleJobs, reviewJobs,
   };
   const outputPath = resolve(args.out);
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, JSON.stringify(output, null, 2) + "\n");
-  console.log(`Saved ${uniqueJobs.length} unique jobs to ${outputPath}`);
+  console.log(`Saved ${eligibleJobs.length} eligible jobs and ${reviewJobs.length} review items to ${outputPath}`);
   if (errors.length) process.exitCode = 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  main().catch((error) => {
-    console.error(error.message);
-    process.exitCode = 1;
-  });
+  main().catch((error) => { console.error(error.message); process.exitCode = 1; });
 }
