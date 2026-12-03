@@ -18,11 +18,12 @@ const REQUEST_TIMEOUT_MS = 15_000;
 const MAX_BOARDS_PER_PROVIDER = 30;
 
 function parseArgs(argv) {
-  const args = { config: "job-sources.json", out: "data/discovered-jobs.json", minScore: 0 };
+  const args = { config: "job-sources.json", out: "data/discovered-jobs.json", minScore: 0, profile: "data-science" };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--config" && argv[i + 1]) args.config = argv[++i];
     else if (argv[i] === "--out" && argv[i + 1]) args.out = argv[++i];
     else if (argv[i] === "--min-score" && argv[i + 1]) args.minScore = Number(argv[++i]);
+    else if (argv[i] === "--profile" && argv[i + 1]) args.profile = argv[++i];
     else if (argv[i] === "--help" || argv[i] === "-h") args.help = true;
     else throw new Error(`Unknown or incomplete argument: ${argv[i]}`);
   }
@@ -158,7 +159,7 @@ export function dedupeJobs(jobs) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    console.log("Usage: node scripts/job-sources.mjs [--config job-sources.json] [--out data/discovered-jobs.json] [--min-score 0]");
+    console.log("Usage: node scripts/job-sources.mjs [--config job-sources.json] [--profile data-science|software-development] [--out data/discovered-jobs.json] [--min-score 0]");
     return;
   }
 
@@ -194,7 +195,8 @@ async function main() {
     }
   }
 
-  const profile = config.profile ?? {};
+  const profile = config.profiles?.[args.profile] ?? config.profile ?? {};
+  if (!profile) throw new Error(`Profile not found: ${args.profile}`);
   const uniqueJobs = dedupeJobs(jobs)
     .map((job) => ({ ...job, matchScore: scoreJob(job, profile) }))
     .filter((job) => job.matchScore >= args.minScore)
