@@ -89,6 +89,30 @@
   },
   "boards": {
     "greenhouse": [
+      { "slug": "coinbase", "company": "Coinbase" },
+      { "slug": "databricks", "company": "Databricks" },
+      { "slug": "roblox", "company": "Roblox" },
+      { "slug": "stripe", "company": "Stripe" },
+      { "slug": "cloudflare", "company": "Cloudflare" },
+      { "slug": "mongodb", "company": "MongoDB" },
+      { "slug": "airbnb", "company": "Airbnb" },
+      { "slug": "scaleai", "company": "Scale AI" }
+    ],
+    "lever": [
+      { "slug": "meesho", "company": "Meesho" },
+      { "slug": "cred", "company": "CRED" },
+      { "slug": "paytm", "company": "Paytm" },
+      { "slug": "mindtickle", "company": "Mindtickle" }
+    ],
+    "ashby": [
+      { "slug": "supabase", "company": "Supabase" },
+      { "slug": "posthog", "company": "PostHog" },
+      { "slug": "openai", "company": "OpenAI" },
+      { "slug": "perplexity", "company": "Perplexity" },
+      { "slug": "ramp", "company": "Ramp" },
+      { "slug": "airbyte", "company": "Airbyte" },
+      { "slug": "replit", "company": "Replit" },
+      { "slug": "elevenlabs", "company": "ElevenLabs" }
       {
         "slug": "example-company",
         "company": "Example Company"
