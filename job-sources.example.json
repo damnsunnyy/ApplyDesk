@@ -1,134 +1,62 @@
 {
   "profiles": {
     "data-science": {
-      "roleTerms": [
-        "data science intern",
-        "machine learning intern",
-        "ai/ml intern",
-        "junior machine learning engineer",
-        "python developer",
-        "data analyst",
-        "business intelligence analyst",
-        "research assistant"
-      ],
-      "skills": [
-        "python",
-        "sql",
-        "pandas",
-        "numpy",
-        "scikit-learn",
-        "pytorch",
-        "deep learning",
-        "machine learning",
-        "exploratory data analysis",
-        "power bi",
-        "fastapi",
-        "rest api"
-      ],
-      "excludeTerms": [
-        "senior",
-        "staff engineer",
-        "principal",
-        "director",
-        "manager"
-      ],
-      "preferredLocations": [
-        "India",
-        "Remote"
-      ],
-      "workModes": [
-        "remote",
-        "hybrid",
-        "on-site",
-        "onsite"
-      ]
+      "minScore": 25,
+      "roleTerms": ["data science intern", "data scientist intern", "machine learning intern", "ai/ml intern", "junior machine learning engineer", "python developer", "data analyst", "business intelligence analyst", "research assistant", "graduate data scientist", "entry level data scientist"],
+      "skills": ["python", "sql", "pandas", "numpy", "scikit-learn", "pytorch", "deep learning", "machine learning", "exploratory data analysis", "power bi", "fastapi", "rest api"],
+      "excludeTerms": ["senior", "staff engineer", "principal", "director", "manager"],
+      "locationPolicy": {
+        "indiaTerms": ["India", "Pune", "Mumbai", "Bengaluru", "Bangalore", "Hyderabad", "Delhi", "Gurugram", "Gurgaon", "Noida", "Chennai", "Kolkata", "Ahmedabad", "Jaipur", "Kochi"],
+        "remoteTerms": ["remote", "work from home", "anywhere"],
+        "allowWorldwideRemote": false
+      },
+      "experiencePolicy": {
+        "allowedTerms": ["intern", "internship", "entry-level", "entry level", "junior", "graduate", "new grad", "fresher"],
+        "excludedTerms": ["senior", "staff", "principal", "lead", "manager", "management", "director", "head of", "vice president"]
+      }
     },
     "software-development": {
-      "roleTerms": [
-        "full stack developer",
-        "software developer",
-        "frontend developer",
-        "backend developer",
-        "react developer",
-        "node.js developer",
-        "django developer",
-        "python developer"
-      ],
-      "skills": [
-        "javascript",
-        "react",
-        "next.js",
-        "node.js",
-        "express",
-        "django",
-        "fastapi",
-        "mongodb",
-        "supabase",
-        "rest api",
-        "websockets",
-        "python"
-      ],
-      "excludeTerms": [
-        "senior",
-        "staff engineer",
-        "principal",
-        "director",
-        "manager"
-      ],
-      "preferredLocations": [
-        "India",
-        "Remote"
-      ],
-      "workModes": [
-        "remote",
-        "hybrid",
-        "on-site",
-        "onsite"
-      ]
+      "minScore": 25,
+      "roleTerms": ["full stack developer", "software developer", "frontend developer", "backend developer", "react developer", "node.js developer", "django developer", "python developer", "software engineer intern", "graduate software engineer", "junior software engineer"],
+      "skills": ["javascript", "react", "next.js", "node.js", "express", "django", "fastapi", "mongodb", "supabase", "rest api", "websockets", "python"],
+      "excludeTerms": ["senior", "staff engineer", "principal", "director", "manager"],
+      "locationPolicy": {
+        "indiaTerms": ["India", "Pune", "Mumbai", "Bengaluru", "Bangalore", "Hyderabad", "Delhi", "Gurugram", "Gurgaon", "Noida", "Chennai", "Kolkata", "Ahmedabad", "Jaipur", "Kochi"],
+        "remoteTerms": ["remote", "work from home", "anywhere"],
+        "allowWorldwideRemote": false
+      },
+      "experiencePolicy": {
+        "allowedTerms": ["intern", "internship", "entry-level", "entry level", "junior", "graduate", "new grad", "fresher"],
+        "excludedTerms": ["senior", "staff", "principal", "lead", "manager", "management", "director", "head of", "vice president"]
+      }
     }
   },
   "boards": {
     "greenhouse": [
-      { "slug": "coinbase", "company": "Coinbase" },
-      { "slug": "databricks", "company": "Databricks" },
-      { "slug": "roblox", "company": "Roblox" },
-      { "slug": "stripe", "company": "Stripe" },
-      { "slug": "cloudflare", "company": "Cloudflare" },
-      { "slug": "mongodb", "company": "MongoDB" },
-      { "slug": "airbnb", "company": "Airbnb" },
-      { "slug": "scaleai", "company": "Scale AI" }
+      {"slug":"coinbase","company":"Coinbase"},
+      {"slug":"databricks","company":"Databricks"},
+      {"slug":"roblox","company":"Roblox"},
+      {"slug":"stripe","company":"Stripe"},
+      {"slug":"cloudflare","company":"Cloudflare"},
+      {"slug":"mongodb","company":"MongoDB"},
+      {"slug":"airbnb","company":"Airbnb"},
+      {"slug":"scaleai","company":"Scale AI"}
     ],
     "lever": [
-      { "slug": "meesho", "company": "Meesho" },
-      { "slug": "cred", "company": "CRED" },
-      { "slug": "paytm", "company": "Paytm" },
-      { "slug": "mindtickle", "company": "Mindtickle" }
+      {"slug":"meesho","company":"Meesho"},
+      {"slug":"cred","company":"CRED"},
+      {"slug":"paytm","company":"Paytm"},
+      {"slug":"mindtickle","company":"Mindtickle"}
     ],
     "ashby": [
-      { "slug": "supabase", "company": "Supabase" },
-      { "slug": "posthog", "company": "PostHog" },
-      { "slug": "openai", "company": "OpenAI" },
-      { "slug": "perplexity", "company": "Perplexity" },
-      { "slug": "ramp", "company": "Ramp" },
-      { "slug": "airbyte", "company": "Airbyte" },
-      { "slug": "replit", "company": "Replit" },
-      { "slug": "elevenlabs", "company": "ElevenLabs" }
-      {
-        "slug": "example-company",
-        "company": "Example Company"
-      }
-    ],
-    "lever": [
-      {
-        "slug": "example-company",
-        "company": "Example Company"
-      }
-    ],
-    "ashby": [
-      {
-        "slug": "example-company",
-        "company": "Example Company"
-      }
+      {"slug":"supabase","company":"Supabase"},
+      {"slug":"posthog","company":"PostHog"},
+      {"slug":"openai","company":"OpenAI"},
+      {"slug":"perplexity","company":"Perplexity"},
+      {"slug":"ramp","company":"Ramp"},
+      {"slug":"airbyte","company":"Airbyte"},
+      {"slug":"replit","company":"Replit"},
+      {"slug":"elevenlabs","company":"ElevenLabs"}
     ]
   }
 }
