@@ -13,6 +13,19 @@
     <p>Stored locally in this Chrome instance. Used to auto-fill job applications and run the Wellfound auto-apply engine.</p>
 
     <form id="profile-form">
+      <h2>Separate resume profiles</h2>
+      <label>Active profile
+        <select id="profile-preset">
+          <option value="data-science">Data Science &amp; AI (primary)</option>
+          <option value="software-development">Full Stack Software Development (separate)</option>
+        </select>
+      </label>
+      <label>Import your private ApplyDesk profile bundle (JSON)
+        <input id="profile-bundle" type="file" accept="application/json,.json">
+      </label>
+      <p class="help">Each profile is stored separately in this browser. Importing a bundle never uploads your resume or personal details to GitHub.</p>
+      <output id="profile-bundle-status" aria-live="polite"></output>
+
       <h2>Resume facts &amp; contact</h2>
       <label>Import resume PDF
         <input id="resume-file" type="file" accept="application/pdf,.pdf">

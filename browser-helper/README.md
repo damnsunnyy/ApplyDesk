@@ -11,6 +11,27 @@ Inspired by [ankitbaghel01/wellfound_autoApply](https://github.com/ankitbaghel01
 * **Cover note:** Uses your own template or a short note based on your saved summary and skills. It does not create answers to personal or experience questions.
 * **Duplicate Protection:** Stores previously applied job URLs across sessions so you never re-apply to the same listing.
 
+## Separate resume profiles
+
+Apply Desk supports separate local browser profiles so a Data Science & AI resume
+and a Full Stack Software Development resume do not overwrite one another.
+
+1. Open the extension's **Profile & Settings** page.
+2. Under **Separate resume profiles**, import your private profile bundle JSON.
+3. The Data Science & AI profile is selected by default. Review the extracted
+   information and click **Save settings on this device**.
+4. Select **Full Stack Software Development** whenever you want to switch to
+   that resume, review it, and save.
+5. Switch back to **Data Science & AI** before running the primary job search.
+
+The profile bundle is intended to be kept private. The extension stores imported
+profiles in Chrome local extension storage. Do not commit personal profile JSON,
+resume PDFs, or discovered job data to Git.
+
+Unknown application questions such as work authorization, sponsorship,
+relocation, salary, notice period, and total years of experience remain blank
+until you personally verify and configure them.
+
 ---
 
 ## How to Install and Use in Chrome

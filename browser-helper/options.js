@@ -29,43 +29,89 @@ const defaultAutomation = {
   domains: []
 };
 
-chrome.storage.local.get(['profile', 'automation'], ({ profile, automation }) => {
+const profileSelect = document.querySelector('#profile-preset');
+const profileBundleInput = document.querySelector('#profile-bundle');
+const profileBundleStatus = document.querySelector('#profile-bundle-status');
+
+function writeSettingsToForm(profile = {}, automation = {}) {
   const p = { ...defaultProfile, ...profile };
   const a = { ...defaultAutomation, ...automation };
-
-  // Profile fields
   for (const [key, value] of Object.entries(p)) {
     const el = document.querySelector(`[name="${key}"]`);
     if (el) el.value = value || '';
   }
-
-  // Automation fields
   const setVal = (name, val) => {
     const el = document.querySelector(`[name="${name}"]`);
     if (el) el.value = val !== undefined && val !== null ? val : '';
   };
-
   setVal('wellfoundKeywords', (a.wellfoundKeywords || []).join('\n'));
   setVal('wellfoundBlocklist', (a.wellfoundBlocklist || []).join('\n'));
   setVal('wellfoundCompanyBlocklist', (a.wellfoundCompanyBlocklist || []).join('\n'));
-  setVal('workAuthorization', a.workAuthorization || '');
-  setVal('visaSponsorship', a.visaSponsorship || '');
-  setVal('willingToRelocate', a.willingToRelocate || '');
-  setVal('yearsOfExperience', a.yearsOfExperience || '');
-  setVal('salaryExpectation', a.salaryExpectation || '');
-  setVal('noticePeriod', a.noticePeriod || '');
-  setVal('wellfoundCoverTemplate', a.wellfoundCoverTemplate || '');
+  for (const key of ['workAuthorization', 'visaSponsorship', 'willingToRelocate', 'yearsOfExperience', 'salaryExpectation', 'noticePeriod', 'wellfoundCoverTemplate']) {
+    setVal(key, a[key] || '');
+  }
   setVal('wellfoundDailyCap', a.wellfoundDailyCap || 50);
   setVal('wellfoundDelayMin', a.wellfoundDelayMin || 60);
   setVal('wellfoundDelayMax', a.wellfoundDelayMax || 150);
   setVal('wellfoundScheduleTime', a.wellfoundScheduleTime || '09:00');
   setVal('domains', (a.domains || []).join('\n'));
-
   const autoRunEl = document.querySelector('[name="wellfoundAutoRun"]');
   if (autoRunEl) autoRunEl.checked = Boolean(a.wellfoundAutoRun);
-
   const autoSubmitEl = document.querySelector('[name="autoSubmit"]');
   if (autoSubmitEl) autoSubmitEl.checked = Boolean(a.autoSubmit);
+}
+
+chrome.storage.local.get(['profile', 'automation', 'profilePresets', 'activeProfileId'], ({ profile, automation, profilePresets = {}, activeProfileId = 'data-science' }) => {
+  if (profileSelect) profileSelect.value = activeProfileId;
+  const selected = profilePresets[activeProfileId];
+  writeSettingsToForm(selected?.profile || profile || {}, selected?.automation || automation || {});
+});
+
+profileSelect?.addEventListener('change', async () => {
+  const id = profileSelect.value;
+  const { profilePresets = {}, profile = {}, automation = {} } = await chrome.storage.local.get(['profilePresets', 'profile', 'automation']);
+  const preset = profilePresets[id];
+  if (!preset) {
+    profileBundleStatus.textContent = 'This profile has not been imported yet. Import your profile bundle to configure it.';
+    writeSettingsToForm({}, {});
+    return;
+  }
+  writeSettingsToForm(preset.profile, preset.automation);
+  profileBundleStatus.textContent = `Loaded ${preset.label || id}. Save settings to make it the active application profile.`;
+});
+
+profileBundleInput?.addEventListener('change', async event => {
+  const file = event.currentTarget.files?.[0];
+  if (!file) return;
+  try {
+    const bundle = JSON.parse(await file.text());
+    if (bundle.version !== 1 || !bundle.profiles || typeof bundle.profiles !== 'object') {
+      throw new Error('Unsupported profile bundle format.');
+    }
+    const ids = Object.keys(bundle.profiles);
+    if (!ids.length) throw new Error('The bundle contains no profiles.');
+    for (const [id, preset] of Object.entries(bundle.profiles)) {
+      if (!/^[a-z0-9-]{2,40}$/i.test(id) || !preset || typeof preset.profile !== 'object' || typeof preset.automation !== 'object') {
+        throw new Error(`Invalid profile entry: ${id}`);
+      }
+      if (!preset.profile.name || !preset.profile.email) throw new Error(`${preset.label || id} is missing a name or email.`);
+    }
+    const activeId = ids.includes(bundle.activeProfile) ? bundle.activeProfile : ids[0];
+    const active = bundle.profiles[activeId];
+    await chrome.storage.local.set({
+      profilePresets: bundle.profiles,
+      activeProfileId: activeId,
+      profile: active.profile,
+      automation: active.automation
+    });
+    if (profileSelect) profileSelect.value = activeId;
+    writeSettingsToForm(active.profile, active.automation);
+    profileBundleStatus.textContent = `Imported ${ids.length} separate profiles. Active: ${active.label || activeId}. Review details and click Save settings.`;
+  } catch (error) {
+    profileBundleStatus.textContent = error.message || 'Could not import profile bundle.';
+  } finally {
+    event.currentTarget.value = '';
+  }
 });
 
 const normalize = value => String(value || '').replace(/\s+/g, ' ').trim();
@@ -193,7 +239,16 @@ document.querySelector('#profile-form').addEventListener('submit', async event =
     domains: String(formData.get('domains') || '').split(/[\n,]/).map(v => v.trim().toLowerCase()).filter(Boolean),
   };
 
-  await chrome.storage.local.set({ profile, automation });
+  const activeProfileId = profileSelect?.value || 'data-science';
+  const profileLabels = { 'data-science': 'Data Science & AI', 'software-development': 'Full Stack Software Development' };
+  const stored = await chrome.storage.local.get('profilePresets');
+  const profilePresets = { ...(stored.profilePresets || {}) };
+  profilePresets[activeProfileId] = {
+    label: profileLabels[activeProfileId] || activeProfileId,
+    profile,
+    automation
+  };
+  await chrome.storage.local.set({ profile, automation, profilePresets, activeProfileId });
   chrome.runtime.sendMessage({
     type: 'wellfound-schedule',
     enabled: automation.wellfoundAutoRun,
