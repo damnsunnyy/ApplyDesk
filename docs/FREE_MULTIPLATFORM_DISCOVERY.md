@@ -1,56 +1,68 @@
 # Free multi-platform job discovery
 
-ApplyDesk can discover publicly listed roles from employer-hosted Greenhouse,
-Lever and Ashby job boards using their public posting endpoints. This feature
-does not require an AI API key or paid service.
+ApplyDesk reads public Greenhouse, Lever and Ashby job-board endpoints. It
+does not need a paid AI API and it does not submit applications.
 
 ## Setup
 
 Use Node.js 18 or newer. Copy `job-sources.example.json` to
-`job-sources.json` and replace the example board slugs with the employer
-boards you want to monitor. A board slug is the identifier in that employer's
-hosted job-board URL. Keep `job-sources.json` local; do not commit personal
-profile data or credentials.
-
-Configure `profile.roleTerms`, `profile.skills`, and
-`profile.excludeTerms` with accurate preferences. Matching is deterministic
-and runs locally; it does not call an LLM or invent qualifications.
+`job-sources.json` and edit the employer board identifiers as needed. Keep
+`job-sources.json`, private profile data and credentials out of Git.
 
 ## Run
 
 ```bash
-node scripts/job-sources.mjs --config job-sources.json
+node scripts/job-sources.mjs --config job-sources.json --profile data-science
+node scripts/job-sources.mjs --config job-sources.json --profile software-development
 ```
 
 Optional arguments:
 
 ```bash
-node scripts/job-sources.mjs --config job-sources.json --out data/jobs.json --min-score 30
-node --test scripts/job-sources.test.mjs
+node scripts/job-sources.mjs --config job-sources.json --profile data-science --out data/jobs.json --min-score 30
+npm test
 ```
 
-The output JSON contains normalized job records, match scores, and per-board
-errors. A failed board does not prevent other configured boards from being
-queried.
+Each profile has its own role terms, skills, exclusions, location policy,
+experience policy and default `minScore`. The command-line `--min-score`
+overrides that profile's threshold for one run.
 
-## Supported sources
+## Eligibility and review
 
-- Greenhouse public job board postings
+- `jobs` contains postings with an explicit India location and an explicit
+  internship, junior, graduate, fresher or entry-level title, after the
+  profile's relevance threshold is applied.
+- `reviewJobs` contains promising postings where location eligibility or
+  early-career level is ambiguous. Check the employer's official posting
+  before treating these as eligible.
+- Explicit overseas-only postings and clearly senior/management titles are
+  excluded. An internship title takes precedence over a seniority keyword
+  such as "lead" when both occur in the title.
+- Generic "Remote" does not automatically mean remote from India. Worldwide
+  remote eligibility must be configured deliberately if you want to allow it.
+
+These rules are intentionally conservative. Job-board APIs do not expose
+location and experience in a consistent schema, so the script cannot reliably
+infer visa sponsorship, work authorization, compensation, or every country
+restriction. Verify those details on the employer's official listing.
+
+## Supported sources and limitations
+
+- Greenhouse public job-board postings
 - Lever public postings
-- Ashby public job board postings
+- Ashby public job-board postings
 
 This is employer-board discovery, not a universal search of every employer.
-You must configure the public board identifiers you want to monitor. Other
-sources can be added as separate adapters after reviewing their documented
-access methods and terms.
+A configured board may have no matching openings or may return an error. A
+failed board does not stop other boards from being queried.
 
-## Automation and account safety
+## Application safety
 
-This module only retrieves public job-posting data. It does not log into
-LinkedIn or Indeed, bypass CAPTCHAs, scrape private pages, or submit candidate
-applications. Use official/authorized integrations for sources that restrict
-automated access. Keep application submission subject to the relevant site's
-terms and the applicant's verified information.
+This module only discovers and ranks public postings. It does not log into
+LinkedIn or Indeed, bypass CAPTCHAs, scrape private pages, or submit
+applications. Keep live application submission disabled until each answer,
+eligibility condition and destination is verified. Never guess work
+authorization, sponsorship, salary, relocation, notice period or experience.
 
-Do not store passwords, session cookies, API tokens, or other secrets in the
-JSON configuration file or Git.
+Do not store passwords, session cookies, API tokens or other secrets in
+configuration files or Git.
