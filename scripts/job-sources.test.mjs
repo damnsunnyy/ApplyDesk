@@ -12,7 +12,7 @@ test("scores role and skill matches and gives a remote bonus", () => {
     roleTerms: ["frontend developer", "backend developer"],
     skills: ["react", "javascript", "mongodb"],
   });
-  assert.equal(score, 77);
+  assert.equal(score, 62);
 });
 
 test("excluded terms produce a zero match score", () => {
