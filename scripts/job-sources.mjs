@@ -100,7 +100,7 @@ export function scoreJob(job, profile = {}) {
   const roles = normalize(profile.roleTerms);
   const skills = normalize(profile.skills);
   const excluded = normalize(profile.excludeTerms);
-  if (includesAny(`${title} ${text}`, excluded)) return 0;
+  if (includesAny(title, excluded)) return 0;
   const roleScore = roles.length ? 50 * roles.filter((term) => title.includes(term)).length / roles.length : 0;
   const skillScore = skills.length ? 50 * skills.filter((term) => text.includes(term)).length / skills.length : 0;
   return Math.min(100, Math.round(roleScore + skillScore));
