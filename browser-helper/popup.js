@@ -90,7 +90,7 @@ async function startWellfound(dryRun = false) {
 
     const titleKeywords = (automation.wellfoundKeywords || []).map(x => x.trim()).filter(Boolean);
     const titleBlocklist = (automation.wellfoundBlocklist && automation.wellfoundBlocklist.length)
-      ? automation.wellfoundBlocklist.map(x => x.trim()).filter(Boolean)
+      ? automation.wellfoundBlocklist.map(x => x.trim()).filter(x => x && !['intern', 'internship'].includes(x.toLowerCase()))
       : ['senior', 'principal', 'director', 'manager', 'lead', 'staff', 'architect'];
     const companyBlocklist = (automation.wellfoundCompanyBlocklist || []).map(x => x.trim()).filter(Boolean);
 
