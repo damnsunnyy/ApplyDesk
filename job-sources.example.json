@@ -1,0 +1,18 @@
+{
+  "profile": {
+    "roleTerms": ["frontend developer", "full stack developer", "backend developer", "software engineer", "intern"],
+    "skills": ["javascript", "react", "node.js", "express", "mongodb", "rest api"],
+    "excludeTerms": ["senior", "staff engineer", "principal"]
+  },
+  "boards": {
+    "greenhouse": [
+      { "slug": "example-company", "company": "Example Company" }
+    ],
+    "lever": [
+      { "slug": "example-company", "company": "Example Company" }
+    ],
+    "ashby": [
+      { "slug": "example-company", "company": "Example Company" }
+    ]
+  }
+}
