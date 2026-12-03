@@ -106,6 +106,25 @@ export function scoreJob(job, profile = {}) {
   return Math.min(100, Math.round(roleScore + skillScore));
 }
 
+/** Preference boosts affect ranking only, never eligibility. */
+export function rankJob(job, profile = {}) {
+  const location = String(job.location ?? "").toLowerCase();
+  const details = (String(job.employmentType ?? "") + " " + String(job.description ?? "")).toLowerCase();
+  const description = String(job.description ?? "").toLowerCase();
+  const preferred = normalize(profile.preferences?.preferredLocations ?? []);
+  const fullTime = normalize(profile.preferences?.fullTimeTerms ?? ["full-time", "full time"]);
+  const months = Number(profile.preferences?.internshipDurationMonths ?? 0);
+  const locationMatch = preferred.some((term) => location.includes(term));
+  const fullTimeMatch = includesAny(details, fullTime);
+  const durationMatch = months > 0 && new RegExp("\\b" + months + "\\s*(?:-|to)?\\s*month").test(description);
+  const preferenceScore = (locationMatch ? 10 : 0) + (fullTimeMatch ? 3 : 0) + (durationMatch ? 2 : 0);
+  const preferenceSignals = [];
+  if (locationMatch) preferenceSignals.push("Preferred location match");
+  if (fullTimeMatch) preferenceSignals.push("Full-time signal found");
+  if (durationMatch) preferenceSignals.push(months + "-month duration signal found");
+  return { preferenceScore, rankScore: scoreJob(job, profile) + preferenceScore, preferenceSignals };
+}
+
 /**
  * "eligible" requires clear evidence for both India eligibility and early-career fit.
  * Ambiguous postings are kept in reviewJobs, never silently treated as eligible.
@@ -115,7 +134,6 @@ export function classifyJob(job, profile = {}) {
   const location = String(job.location ?? "").toLowerCase();
   const workplace = String(job.workplaceType ?? "").toLowerCase();
   const description = String(job.description ?? "").toLowerCase();
-  const all = `${title} ${location} ${workplace} ${description}`;
   const reasons = [];
 
   const exp = profile.experiencePolicy ?? {};
@@ -206,10 +224,10 @@ async function main() {
   }
 
   const scored = dedupeJobs(jobs).map((job) => ({
-    ...job, matchScore: scoreJob(job, profile), ...classifyJob(job, profile)
+    ...job, matchScore: scoreJob(job, profile), ...rankJob(job, profile), ...classifyJob(job, profile)
   })).filter((job) => job.matchScore >= minScore);
-  const eligibleJobs = scored.filter((job) => job.status === "eligible").sort((a, b) => b.matchScore - a.matchScore);
-  const reviewJobs = scored.filter((job) => job.status === "review").sort((a, b) => b.matchScore - a.matchScore);
+  const eligibleJobs = scored.filter((job) => job.status === "eligible").sort((a, b) => b.rankScore - a.rankScore || b.matchScore - a.matchScore);
+  const reviewJobs = scored.filter((job) => job.status === "review").sort((a, b) => b.rankScore - a.rankScore || b.matchScore - a.matchScore);
   const output = {
     generatedAt: new Date().toISOString(), profile: args.profile, minScore,
     totalDiscovered: jobs.length, totalUnique: dedupeJobs(jobs).length,
