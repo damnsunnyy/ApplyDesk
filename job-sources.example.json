@@ -2,7 +2,8 @@
   "profiles": {
     "data-science": {
       "minScore": 25,
-      "roleTerms": ["data science intern", "data scientist intern", "machine learning intern", "ai/ml intern", "junior machine learning engineer", "python developer", "data analyst", "business intelligence analyst", "research assistant", "graduate data scientist", "entry level data scientist"],
+      "roleTerms": ["data science intern", "data scientist intern", "machine learning intern", "ai/ml intern", "ai engineer intern", "ml engineer intern", "data analyst intern", "business analyst intern", "data engineering intern", "research intern", "junior machine learning engineer", "python developer", "data analyst", "business intelligence analyst", "research assistant", "graduate data scientist", "entry level data scientist"],
+      "preferences": { "preferredLocations": ["pune", "maharashtra"], "fullTimeTerms": ["full-time", "full time"], "internshipDurationMonths": 6 },
       "skills": ["python", "sql", "pandas", "numpy", "scikit-learn", "pytorch", "deep learning", "machine learning", "exploratory data analysis", "power bi", "fastapi", "rest api"],
       "excludeTerms": ["senior", "staff engineer", "principal", "director", "manager"],
       "locationPolicy": {
@@ -17,7 +18,8 @@
     },
     "software-development": {
       "minScore": 25,
-      "roleTerms": ["full stack developer", "software developer", "frontend developer", "backend developer", "react developer", "node.js developer", "django developer", "python developer", "software engineer intern", "graduate software engineer", "junior software engineer"],
+      "roleTerms": ["software engineer intern", "software developer intern", "full stack intern", "full-stack intern", "frontend intern", "front-end intern", "backend intern", "back-end intern", "react intern", "node.js intern", "web developer intern", "python developer intern", "graduate software engineer", "junior software engineer", "full stack developer", "software developer", "frontend developer", "backend developer", "react developer", "node.js developer", "django developer", "python developer"],
+      "preferences": { "preferredLocations": ["pune", "maharashtra"], "fullTimeTerms": ["full-time", "full time"], "internshipDurationMonths": 6 },
       "skills": ["javascript", "react", "next.js", "node.js", "express", "django", "fastapi", "mongodb", "supabase", "rest api", "websockets", "python"],
       "excludeTerms": ["senior", "staff engineer", "principal", "director", "manager"],
       "locationPolicy": {
