@@ -2,7 +2,7 @@
 
 **Live demo:** [https://damnsunnyy.github.io/ApplyDesk/](https://damnsunnyy.github.io/ApplyDesk/)
 
-A personal job-search workspace with account-based profiles, a role matching feed, application tracking, resume tailoring, email status signals, and a high-performance **Wellfound Auto-Apply engine** inspired by [ankitbaghel01/wellfound_autoApply](https://github.com/ankitbaghel01/wellfound_autoApply).
+Apply Desk is a job-search application with account-based profiles, a role matching feed, application tracking, resume tailoring, email status signals, and a high-performance **Wellfound Auto-Apply engine** inspired by [ankitbaghel01/wellfound_autoApply](https://github.com/ankitbaghel01/wellfound_autoApply).
 
 ---
 
