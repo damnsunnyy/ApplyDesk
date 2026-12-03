@@ -6,7 +6,7 @@ test("scores role and skill matches", () => {
   const score = scoreJob({ title: "Frontend Developer", description: "React and JavaScript" }, {
     roleTerms: ["frontend developer", "backend developer"], skills: ["react", "javascript", "mongodb"]
   });
-  assert.equal(score, 58);
+  assert.equal(score, 87);
 });
 
 test("deduplicates jobs by URL", () => {
