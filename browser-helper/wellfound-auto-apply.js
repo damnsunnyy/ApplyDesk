@@ -133,11 +133,11 @@
 
   const keywords = (Array.isArray(cfg.titleKeywords) && cfg.titleKeywords.length ? cfg.titleKeywords : [
     'software developer', 'software engineer', 'web developer', 'frontend', 'backend', 'full stack', 'react', 'javascript', 'typescript', 'python', 'business analyst', 'project coordinator', 'project associate', 'software engineer intern', 'data science intern', 'machine learning intern', 'junior software engineer', 'graduate software engineer'
-  ]).map(x => String(x).toLowerCase().trim()).filter(x => x && !['intern', 'internship'].includes(x));
+  ]).map(x => String(x).toLowerCase().trim()).filter(Boolean);
 
   const blocked = (Array.isArray(cfg.titleBlocklist) && cfg.titleBlocklist.length ? cfg.titleBlocklist : [
     'senior', 'principal', 'director', 'manager', 'lead', 'staff', 'architect'
-  ]).map(x => String(x).toLowerCase().trim()).filter(Boolean);
+  ]).map(x => String(x).toLowerCase().trim()).filter(x => x && !['intern', 'internship'].includes(x));
 
   const blockedCompanies = (Array.isArray(cfg.companyBlocklist) ? cfg.companyBlocklist : [])
     .map(x => String(x).toLowerCase().trim()).filter(Boolean);
