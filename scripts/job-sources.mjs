@@ -135,18 +135,22 @@ export function classifyJob(job, profile = {}) {
   if (!hasEarlyCareerSignal) reasons.push("Early-career level is not explicit in the job title.");
 
   const indiaTerms = normalize(profile.locationPolicy?.indiaTerms ?? [
-    "india", "pune", "mumbai", "bengaluru", "bangalore", "hyderabad", "delhi", "gurugram", "gurgaon", "noida", "chennai", "kolkata", "ahmedabad", "jaipur", "kochi"
+    "india", "pune", "mumbai", "thane", "navi mumbai", "bengaluru", "bangalore", "hyderabad",
+    "delhi", "new delhi", "gurugram", "gurgaon", "noida", "chennai", "kolkata", "ahmedabad",
+    "jaipur", "kochi", "coimbatore", "indore", "bhopal", "chandigarh", "lucknow", "nagpur",
+    "surat", "vadodara", "visakhapatnam", "vizag", "mysuru", "mysore", "mohali",
+    "maharashtra", "karnataka", "telangana", "tamil nadu", "uttar pradesh", "haryana",
+    "west bengal", "gujarat", "rajasthan", "kerala", "madhya pradesh", "andhra pradesh"
   ]);
-  const remoteTerms = normalize(profile.locationPolicy?.remoteTerms ?? ["remote", "work from home", "anywhere"]);
+  const remoteTerms = normalize(profile.locationPolicy?.remoteTerms ?? ["remote", "work from home", "wfh"]);
   const hasIndia = includesAny(location, indiaTerms);
   const isRemote = includesAny(`${location} ${workplace}`, remoteTerms);
-  const saysRemoteIndiaAllowed = /remote.{0,50}(india|indian)|(?:india|indian).{0,50}remote|work from anywhere|anywhere in the world/i.test(description);
-  const explicitOtherCountry = /\b(united states|usa|us only|canada|uk only|united kingdom|europe only|singapore only|australia only)\b/i.test(location);
+  // Generic "remote", "global", or "anywhere" is never evidence of India eligibility.
+  const saysRemoteIndiaAllowed = /\b(?:remote\s*(?:[-–(]\s*)?india|india\s*[-–:]\s*remote|remote from india|work remotely from india|work from india)\b|\b(?:must be|should be|candidates? (?:must be )?) located in india\b|\bopen to (?:applicants|candidates) (?:based|located) in india\b|\bindia[- ]based remote\b/i.test(description);
+  const explicitOtherCountry = /\b(?:united states|usa|us|canada|uk|united kingdom|europe|singapore|australia)\s*(?:only|based|located)\b|\bmust be located in (?:the )?(?:united states|usa|canada|uk|united kingdom|europe|singapore|australia)\b/i.test(location);
 
-  if (hasIndia) {
-    // India-based roles, including explicitly hybrid/on-site roles, meet the location rule.
-  } else if (isRemote && (saysRemoteIndiaAllowed || profile.locationPolicy?.allowWorldwideRemote === true)) {
-    reasons.push("Remote role appears open to India; confirm country eligibility on the employer page.");
+  if (hasIndia || saysRemoteIndiaAllowed) {
+    // Explicit India location or India-remote eligibility is sufficient evidence.
   } else if (explicitOtherCountry) {
     return { status: "excluded", reasons: ["Posting is explicitly restricted to another country/region."] };
   } else if (isRemote) {
@@ -155,7 +159,7 @@ export function classifyJob(job, profile = {}) {
     reasons.push("India location or India eligibility is not confirmed.");
   }
 
-  const locationConfirmed = hasIndia;
+  const locationConfirmed = hasIndia || saysRemoteIndiaAllowed;
   const experienceConfirmed = hasEarlyCareerSignal;
   if (locationConfirmed && experienceConfirmed) return { status: "eligible", reasons: ["India location and early-career role are explicit."] };
   return { status: "review", reasons };

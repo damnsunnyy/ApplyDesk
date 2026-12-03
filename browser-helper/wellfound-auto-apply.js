@@ -5,6 +5,10 @@
 (async () => {
   'use strict';
   const cfg = window.__APPLY_CONFIG || {};
+  if (cfg.dryRun === false && cfg.liveConsent !== true) {
+    console.error('[Apply Desk Wellfound] Live submission blocked: explicit live consent is not enabled.');
+    return;
+  }
 
   if (window.__applyDeskWellfoundBusy) {
     console.warn('[Apply Desk Wellfound] Runner is already running in this tab.');
@@ -128,11 +132,11 @@
   const answers = cfg.answers || {};
 
   const keywords = (Array.isArray(cfg.titleKeywords) && cfg.titleKeywords.length ? cfg.titleKeywords : [
-    'software developer', 'software engineer', 'web developer', 'frontend', 'backend', 'full stack', 'react', 'javascript', 'typescript', 'python', 'business analyst', 'project coordinator', 'project associate'
+    'software developer', 'software engineer', 'web developer', 'frontend', 'backend', 'full stack', 'react', 'javascript', 'typescript', 'python', 'business analyst', 'project coordinator', 'project associate', 'software engineer intern', 'data science intern', 'machine learning intern', 'junior software engineer', 'graduate software engineer'
   ]).map(x => String(x).toLowerCase().trim()).filter(Boolean);
 
   const blocked = (Array.isArray(cfg.titleBlocklist) && cfg.titleBlocklist.length ? cfg.titleBlocklist : [
-    'senior', 'principal', 'director', 'manager', 'lead', 'intern', 'staff', 'architect'
+    'senior', 'principal', 'director', 'manager', 'lead', 'staff', 'architect'
   ]).map(x => String(x).toLowerCase().trim()).filter(Boolean);
 
   const blockedCompanies = (Array.isArray(cfg.companyBlocklist) ? cfg.companyBlocklist : [])

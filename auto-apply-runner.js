@@ -87,7 +87,7 @@ async function runLogin() {
 async function runAutoApply(isLive = false) {
   const keywords = (env.TARGET_KEYWORDS || 'software engineer, frontend, backend, full stack, web developer')
     .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-  const blocklist = (env.BLOCKLIST_KEYWORDS || 'senior, principal, director, manager, lead, staff, architect, intern')
+  const blocklist = (env.BLOCKLIST_KEYWORDS || 'senior, principal, director, manager, lead, staff, architect')
     .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   const companyBlocklist = (env.COMPANY_BLOCKLIST || '')
     .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -140,6 +140,7 @@ async function runAutoApply(isLive = false) {
       noticePeriod: env.NOTICE_PERIOD || ''
     },
     dryRun: !isLive,
+    liveConsent: isLive && env.ENABLE_LIVE_APPLICATIONS === 'YES',
     maxApplications: dailyLimit,
     titleKeywords: keywords,
     titleBlocklist: blocklist,
@@ -188,6 +189,9 @@ async function main() {
   if (args[1] === 'login') {
     await runLogin();
   } else if (args.includes('--live')) {
+    if (env.ENABLE_LIVE_APPLICATIONS !== 'YES') {
+      throw new Error('Live applications are disabled. Set ENABLE_LIVE_APPLICATIONS=YES in your private .env only after reviewing every saved answer.');
+    }
     await runAutoApply(true);
   } else {
     await runAutoApply(false);

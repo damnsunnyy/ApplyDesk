@@ -55,6 +55,10 @@ async function startWellfound(dryRun = false) {
     const dailyCap = Math.min(50, Math.max(1, Number(automation.wellfoundDailyCap) || 50));
     const remaining = Math.max(0, dailyCap - count);
 
+    if (!dryRun && automation.wellfoundLiveEnabled !== true) {
+      throw new Error('Live submissions are disabled. Review your answers and enable live submissions in Profile & Settings first.');
+    }
+
     if (!dryRun && remaining <= 0) {
       throw new Error(`The ${dailyCap} application daily cap has been reached for today.`);
     }
@@ -87,13 +91,14 @@ async function startWellfound(dryRun = false) {
     const titleKeywords = (automation.wellfoundKeywords || []).map(x => x.trim()).filter(Boolean);
     const titleBlocklist = (automation.wellfoundBlocklist && automation.wellfoundBlocklist.length)
       ? automation.wellfoundBlocklist.map(x => x.trim()).filter(Boolean)
-      : ['senior', 'principal', 'director', 'manager', 'lead', 'intern', 'staff', 'architect'];
+      : ['senior', 'principal', 'director', 'manager', 'lead', 'staff', 'architect'];
     const companyBlocklist = (automation.wellfoundCompanyBlocklist || []).map(x => x.trim()).filter(Boolean);
 
     const runnerConfig = {
       CV: cv,
       answers,
       dryRun,
+      liveConsent: !dryRun && automation.wellfoundLiveEnabled === true,
       maxApplications: remaining,
       titleKeywords,
       titleBlocklist,
