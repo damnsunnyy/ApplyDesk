@@ -131,11 +131,13 @@ chrome.runtime.onInstalled.addListener(async () => {
     await chrome.storage.local.set({ automation, wellfoundAnswerDefaultsMigrated: true });
   }
   if (automation.wellfoundAutoRun && automation.wellfoundLiveEnabled === true) await scheduleDaily(automation.wellfoundScheduleTime || '09:00');
+  else await scheduleDaily('');
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   const { automation = {} } = await chrome.storage.local.get('automation');
-  if (automation.wellfoundAutoRun) await scheduleDaily(automation.wellfoundScheduleTime || '09:00');
+  if (automation.wellfoundAutoRun && automation.wellfoundLiveEnabled === true) await scheduleDaily(automation.wellfoundScheduleTime || '09:00');
+  else await scheduleDaily('');
 });
 
 chrome.alarms.onAlarm.addListener(async alarm => {
