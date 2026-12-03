@@ -146,8 +146,8 @@ export function classifyJob(job, profile = {}) {
   const hasIndia = includesAny(location, indiaTerms);
   const isRemote = includesAny(`${location} ${workplace}`, remoteTerms);
   // Generic "remote", "global", or "anywhere" is never evidence of India eligibility.
-  const saysRemoteIndiaAllowed = /\\b(?:remote\\s*(?:[-–(]\\s*)?india|india\\s*[-–:]\\s*remote|remote from india|work remotely from india|work from india)\\b|\\b(?:must be|should be|candidates? (?:must be )?) located in india\\b|\\bopen to (?:applicants|candidates) (?:based|located) in india\\b|\\bindia[- ]based remote\\b/i.test(description);
-  const explicitOtherCountry = /\\b(?:united states|usa|us|canada|uk|united kingdom|europe|singapore|australia)\\s*(?:only|based|located)\\b|\\bmust be located in (?:the )?(?:united states|usa|canada|uk|united kingdom|europe|singapore|australia)\\b/i.test(location);
+  const saysRemoteIndiaAllowed = /\b(?:remote\s*(?:[-–(]\s*)?india|india\s*[-–:]\s*remote|remote from india|work remotely from india|work from india)\b|\b(?:must be|should be|candidates? (?:must be )?) located in india\b|\bopen to (?:applicants|candidates) (?:based|located) in india\b|\bindia[- ]based remote\b/i.test(description);
+  const explicitOtherCountry = /\b(?:united states|usa|us|canada|uk|united kingdom|europe|singapore|australia)\s*(?:only|based|located)\b|\bmust be located in (?:the )?(?:united states|usa|canada|uk|united kingdom|europe|singapore|australia)\b/i.test(location);
 
   if (hasIndia || saysRemoteIndiaAllowed) {
     // Explicit India location or India-remote eligibility is sufficient evidence.
