@@ -1,50 +1,43 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dedupeJobs, scoreJob } from "./job-sources.mjs";
+import { classifyJob, dedupeJobs, scoreJob } from "./job-sources.mjs";
 
-test("scores role and skill matches and gives a remote bonus", () => {
-  const job = {
-    title: "Frontend Developer",
-    description: "Build products with React and JavaScript",
-    location: "Remote - India",
-  };
-  const score = scoreJob(job, {
-    roleTerms: ["frontend developer", "backend developer"],
-    skills: ["react", "javascript", "mongodb"],
+test("scores role and skill matches", () => {
+  const score = scoreJob({ title: "Frontend Developer", description: "React and JavaScript" }, {
+    roleTerms: ["frontend developer", "backend developer"], skills: ["react", "javascript", "mongodb"]
   });
-  assert.equal(score, 62);
-});
-
-test("excluded terms produce a zero match score", () => {
-  assert.equal(
-    scoreJob({ title: "Senior React Developer", description: "" }, {
-      excludeTerms: ["senior"],
-      skills: ["react"],
-    }),
-    0,
-  );
+  assert.equal(score, 58);
 });
 
 test("deduplicates jobs by URL", () => {
-  const jobs = [
-    { url: "https://jobs.example/1", title: "Developer" },
-    { url: "https://jobs.example/1", title: "Developer (duplicate)" },
-    { url: "https://jobs.example/2", title: "Engineer" },
-  ];
-  assert.equal(dedupeJobs(jobs).length, 2);
+  assert.equal(dedupeJobs([
+    { url: "https://jobs.example/1" }, { url: "https://jobs.example/1" }, { url: "https://jobs.example/2" }
+  ]).length, 2);
 });
 
-test("adds configured location and work-mode preferences to the match score", () => {
-  const score = scoreJob({
-    title: "Data Science Intern",
-    description: "Python, SQL and machine learning",
-    location: "Pune, India · Hybrid",
-    workplaceType: "Hybrid",
-  }, {
-    roleTerms: ["data science intern"],
-    skills: ["python", "sql", "machine learning"],
-    preferredLocations: ["India"],
-    workModes: ["hybrid"],
+test("accepts explicit India internships and entry-level hybrid roles", () => {
+  const profile = { experiencePolicy: { allowedTerms: ["intern", "entry level", "junior"] } };
+  assert.equal(classifyJob({ title: "Data Science Intern", location: "Pune, India", workplaceType: "Hybrid" }, profile).status, "eligible");
+  assert.equal(classifyJob({ title: "Junior React Developer", location: "Bengaluru, India" }, profile).status, "eligible");
+});
+
+test("keeps generic remote jobs in review until India eligibility is confirmed", () => {
+  const result = classifyJob({ title: "Software Engineer Intern", location: "Remote" }, {
+    experiencePolicy: { allowedTerms: ["intern"] }, locationPolicy: { allowWorldwideRemote: false }
   });
-  assert.equal(score, 100);
+  assert.equal(result.status, "review");
+  assert.match(result.reasons.join(" "), /India is an eligible location/);
+});
+
+test("excludes explicitly overseas-only and senior/management roles", () => {
+  const profile = { experiencePolicy: { allowedTerms: ["intern", "junior"] } };
+  assert.equal(classifyJob({ title: "Junior Developer", location: "US only" }, profile).status, "excluded");
+  assert.equal(classifyJob({ title: "Senior Developer", location: "Pune, India" }, profile).status, "excluded");
+  assert.equal(classifyJob({ title: "Engineering Manager", location: "India" }, profile).status, "excluded");
+});
+
+test("keeps unclear location or experience in the review queue", () => {
+  const result = classifyJob({ title: "Data Analyst", location: "Location not specified" }, {});
+  assert.equal(result.status, "review");
+  assert.equal(result.reasons.length, 2);
 });
