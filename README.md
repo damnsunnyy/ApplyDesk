@@ -63,3 +63,13 @@ This compiles both `app.bundle.js` and `browser-helper/options.bundle.js` using 
 ## Private Data & Safety
 
 Supabase row-level security scopes all application and email records to your signed-in account. The Chrome helper stores form profile data locally on your machine. Live submission behavior depends on Wellfound and may change as its site changes.
+
+## Project scope and engineering notes
+
+> **Project focus:** Job-search workspace combining role discovery, profile-based resume preparation, application tracking and an optional browser helper.
+
+Accounts and cross-device records require Supabase configuration; job discovery and Gmail features have separate setup requirements. Do not describe the hosted static page as fully offline or zero-configuration.
+
+### Verification status
+
+Build, automated tests, accessibility, responsive behaviour, deployment availability and Lighthouse metrics must be recorded from an actual run. No score or live availability is asserted until measured.
