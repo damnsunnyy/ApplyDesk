@@ -117,8 +117,8 @@ export function rankJob(job, profile = {}) {
   const locationMatch = preferred.some((term) => location.includes(term));
   const fullTimeMatch = includesAny(details, fullTime);
   const durationMatch = months > 0 && (
-    new RegExp("\\\\b" + months + "\\\\s*(?:-|to)?\\\\s*months?\\\\b").test(description) ||
-    (months === 6 && /\\\\bsix[- ]month(?:s)?\\\\b/.test(description))
+    new RegExp("\\b" + months + "\\s*(?:-|to)?\\s*months?\\b").test(description) ||
+    (months === 6 && /\bsix[- ]month(?:s)?\b/.test(description))
   );
   const preferenceScore = (locationMatch ? 10 : 0) + (fullTimeMatch ? 3 : 0) + (durationMatch ? 2 : 0);
   const preferenceSignals = [];
