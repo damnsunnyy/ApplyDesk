@@ -23,6 +23,22 @@ The Wellfound auto-apply runner operates both as an **interactive Chrome Extensi
 
 The browser helper can keep Data Science & AI and Full Stack Software Development resumes in separate Chrome-local profiles. Import a private profile bundle in **Profile & Settings**; no resume or contact data needs to be committed to this repository. See [the browser helper guide](browser-helper/README.md#separate-resume-profiles).
 
+## India-first early-career discovery
+
+The public Greenhouse, Lever and Ashby discovery runner supports separate **Data Science & AI** and **Software Development** profiles. It classifies postings conservatively: India eligibility and early-career fit must be explicit before a role is placed in the eligible queue. Ambiguous worldwide-remote listings stay in review.
+
+Ranking preferences are separate from eligibility. The example profiles give a small ranking boost to Pune/Maharashtra, full-time signals, and six-month internship signals; they do not convert an unclear location into an India-eligible role. This is a relevance heuristic, not a hiring prediction.
+
+Run discovery locally after copying `job-sources.example.json` to `job-sources.json` and adjusting the employer-board list:
+
+```bash
+node scripts/job-sources.mjs --profile data-science --out data/discovered-jobs.json
+node scripts/job-sources.mjs --profile software-development --out data/software-jobs.json
+npm test
+```
+
+The discovery runner only reads public job-board feeds and writes a local JSON result. It does not submit applications.
+
 ## Quick Start: Wellfound Auto-Apply
 
 ### Option A: Chrome Extension (Recommended)
