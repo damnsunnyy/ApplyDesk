@@ -53,10 +53,12 @@ node auto-apply-runner.js wellfound --live  # Live submissions
 
 ```sh
 npm install
+npm test
+npm run docs:check
 npm run build
 ```
 
-This compiles both `app.bundle.js` and `browser-helper/options.bundle.js` using `esbuild`.
+This compiles both `app.bundle.js` and `browser-helper/options.bundle.js` using `esbuild`. The documentation check validates local links in the main README and browser-helper guide.
 
 ## Private Data & Safety
 
