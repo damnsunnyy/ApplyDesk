@@ -1,5 +1,7 @@
 # Apply Desk
 
+[![Job discovery tests](https://github.com/damnsunnyy/ApplyDesk/actions/workflows/job-discovery-tests.yml/badge.svg?branch=main)](https://github.com/damnsunnyy/ApplyDesk/actions/workflows/job-discovery-tests.yml)
+
 Apply Desk is a job-search application with account-based profiles, a role matching feed, application tracking, resume tailoring, email status signals, and a high-performance **Wellfound Auto-Apply engine** inspired by [ankitbaghel01/wellfound_autoApply](https://github.com/ankitbaghel01/wellfound_autoApply).
 
 ---
