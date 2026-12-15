@@ -1,7 +1,5 @@
 # Apply Desk
 
-**Live demo:** [https://damnsunnyy.github.io/ApplyDesk/](https://damnsunnyy.github.io/ApplyDesk/)
-
 Apply Desk is a job-search application with account-based profiles, a role matching feed, application tracking, resume tailoring, email status signals, and a high-performance **Wellfound Auto-Apply engine** inspired by [ankitbaghel01/wellfound_autoApply](https://github.com/ankitbaghel01/wellfound_autoApply).
 
 ---
@@ -62,4 +60,8 @@ This compiles both `app.bundle.js` and `browser-helper/options.bundle.js` using 
 
 ## Private Data & Safety
 
-Supabase row-level security scopes all application and email records to your signed-in account. The Chrome helper stores form profile data locally on your machine. Live submission behavior depends on Wellfound and may change as its site changes.
+Supabase row-level security scopes all application and email records to your signed-in account. The Chrome helper stores form profile data locally on your machine. Live submission behaviour depends on the target site's current interface and policies; verify the dry-run output before enabling submissions. The GitHub Pages demo is currently not advertised because the supported workflow is local development.
+
+## Project maintenance
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local checks and pull-request expectations, and [SECURITY.md](SECURITY.md) for vulnerability reporting and sensitive-data handling. Issue forms are available for bug reports and feature requests.
