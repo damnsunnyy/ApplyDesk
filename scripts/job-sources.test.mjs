@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyJob, dedupeJobs, scoreJob } from "./job-sources.mjs";
+import { classifyJob, dedupeJobs, rankJob, scoreJob } from "./job-sources.mjs";
 
 test("scores role and skill matches", () => {
   const score = scoreJob({ title: "Frontend Developer", description: "React and JavaScript" }, {
@@ -54,4 +54,28 @@ test("keeps unclear location or experience in the review queue", () => {
   const result = classifyJob({ title: "Data Analyst", location: "Location not specified" }, {});
   assert.equal(result.status, "review");
   assert.equal(result.reasons.length, 2);
+});
+
+test("ranks Pune, full-time, six-month matches higher without changing eligibility", () => {
+  const profile = {
+    roleTerms: ["software engineer intern"], skills: ["javascript"],
+    preferences: { preferredLocations: ["pune"], fullTimeTerms: ["full-time", "full time"], internshipDurationMonths: 6 },
+    experiencePolicy: { allowedTerms: ["intern"] }
+  };
+  const preferred = { title: "Software Engineer Intern", location: "Pune, India", employmentType: "Full-time", description: "Six month internship. JavaScript." };
+  const unknown = { title: "Software Engineer Intern", location: "India", description: "JavaScript." };
+  assert.equal(classifyJob(preferred, profile).status, "eligible");
+  assert.equal(classifyJob(unknown, profile).status, "eligible");
+  assert.ok(rankJob(preferred, profile).rankScore > rankJob(unknown, profile).rankScore);
+  assert.equal(rankJob(unknown, profile).preferenceScore, 0);
+});
+
+test("does not promote generic remote jobs into India-eligible results", () => {
+  const profile = {
+    roleTerms: ["software engineer intern"], skills: ["javascript"],
+    preferences: { preferredLocations: ["pune"] }, experiencePolicy: { allowedTerms: ["intern"] }
+  };
+  const job = { title: "Software Engineer Intern", location: "Remote", description: "Work from anywhere. JavaScript." };
+  assert.equal(classifyJob(job, profile).status, "review");
+  assert.equal(rankJob(job, profile).preferenceScore, 0);
 });
