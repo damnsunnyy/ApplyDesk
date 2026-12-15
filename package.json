@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "scripts": {
     "build": "esbuild app.js --bundle --format=esm --minify --outfile=app.bundle.js && esbuild browser-helper/options.js --bundle --format=esm --platform=browser --minify --outfile=browser-helper/options.bundle.js && cp node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs browser-helper/pdf.worker.min.mjs",
-    "test": "node --test scripts/job-sources.test.mjs"
+    "test": "node --test scripts/job-sources.test.mjs",
+    "docs:check": "node scripts/check-doc-links.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.118.0",
