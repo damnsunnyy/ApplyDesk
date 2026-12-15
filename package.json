@@ -8,8 +8,8 @@
     "docs:check": "node scripts/check-doc-links.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.118.0",
-    "pdfjs-dist": "^6.4.299"
+    "@supabase/supabase-js": "2.120.0",
+    "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
