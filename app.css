@@ -17,3 +17,14 @@
 .form-message.error{color:#b94f3a}
 .text-button.destructive{color:#a45c4a}
 .job-result .job-source{font-size:9px;color:#737a6f;margin-top:5px}.job-result .job-source a{color:#627741;text-decoration:underline;text-underline-offset:2px}
+
+/* Accessibility and interaction polish */
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:3px solid #91aa4d;outline-offset:3px}
+:where(button,a,input,textarea,select){-webkit-tap-highlight-color:transparent}
+button:disabled,.button:disabled{cursor:not-allowed;opacity:.55;transform:none;box-shadow:none}
+::selection{background:#dce9b5;color:#20251f}
+.modal{overscroll-behavior:contain}
+.modal[open]{animation:dialog-enter .16s ease-out}
+@keyframes dialog-enter{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(hover:none){.button:hover{transform:none;box-shadow:none}}
