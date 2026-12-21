@@ -12,17 +12,21 @@ const REQUEST_TIMEOUT_MS = 15_000;
 const MAX_BOARDS_PER_PROVIDER = 30;
 
 function parseArgs(argv) {
-  const args = { config: "job-sources.json", out: "data/discovered-jobs.json", profile: "data-science", minScore: null };
+  const args = { config: "job-sources.json", out: "data/discovered-jobs.json", profile: "data-science", minScore: null, maxAgeDays: null };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--config" && argv[i + 1]) args.config = argv[++i];
     else if (argv[i] === "--out" && argv[i + 1]) args.out = argv[++i];
     else if (argv[i] === "--profile" && argv[i + 1]) args.profile = argv[++i];
     else if (argv[i] === "--min-score" && argv[i + 1]) args.minScore = Number(argv[++i]);
+    else if (argv[i] === "--max-age-days" && argv[i + 1]) args.maxAgeDays = Number(argv[++i]);
     else if (argv[i] === "--help" || argv[i] === "-h") args.help = true;
     else throw new Error(`Unknown or incomplete argument: ${argv[i]}`);
   }
   if (args.minScore !== null && (!Number.isFinite(args.minScore) || args.minScore < 0 || args.minScore > 100)) {
     throw new Error("--min-score must be a number between 0 and 100");
+  }
+  if (args.maxAgeDays !== null && (!Number.isInteger(args.maxAgeDays) || args.maxAgeDays < 1 || args.maxAgeDays > 3650)) {
+    throw new Error("--max-age-days must be a whole number between 1 and 3650");
   }
   return args;
 }
@@ -64,7 +68,7 @@ function normalizeJob(provider, board, raw) {
     title, location: locationParts.join(", ") || "Location not specified",
     workplaceType: raw.workplaceType ?? raw.workplace_type ?? null,
     employmentType: raw.employmentType ?? raw.employment_type ?? null,
-    publishedAt: raw.updated_at ?? raw.publishedAt ?? raw.published_at ?? null,
+    publishedAt: raw.updated_at ?? raw.publishedAt ?? raw.published_at ?? raw.createdAt ?? null,
     url, description: cleanText(raw.content ?? raw.descriptionPlain ?? raw.description ?? "").slice(0, 20_000),
     discoveredAt: new Date().toISOString(),
   };
@@ -187,6 +191,32 @@ export function classifyJob(job, profile = {}) {
   return { status: "review", reasons };
 }
 
+
+/** Returns whole days since publication; unknown or future timestamps remain unclassified. */
+export function postingAgeDays(job, now = Date.now()) {
+  const value = job?.publishedAt;
+  if (value === null || value === undefined || value === "") return null;
+  const timestamp = typeof value === "number"
+    ? (value < 1_000_000_000_000 ? value * 1000 : value)
+    : Date.parse(value);
+  if (!Number.isFinite(timestamp) || timestamp > now) return null;
+  return Math.floor((now - timestamp) / 86_400_000);
+}
+
+/** Unknown dates are retained rather than silently discarded. */
+export function partitionJobsByAge(jobs, maxAgeDays, now = Date.now()) {
+  if (maxAgeDays === null || maxAgeDays === undefined) {
+    return { recent: [...jobs], stale: [], unknown: [] };
+  }
+  return jobs.reduce((groups, job) => {
+    const ageDays = postingAgeDays(job, now);
+    if (ageDays === null) groups.unknown.push(job);
+    else if (ageDays <= maxAgeDays) groups.recent.push({ ...job, ageDays });
+    else groups.stale.push({ ...job, ageDays });
+    return groups;
+  }, { recent: [], stale: [], unknown: [] });
+}
+
 export function dedupeJobs(jobs) {
   const seen = new Set();
   return jobs.filter((job) => {
@@ -200,7 +230,7 @@ export function dedupeJobs(jobs) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    console.log("Usage: node scripts/job-sources.mjs [--config job-sources.json] [--profile data-science|software-development] [--out data/discovered-jobs.json] [--min-score 0]");
+    console.log("Usage: node scripts/job-sources.mjs [--config job-sources.json] [--profile data-science|software-development] [--out data/discovered-jobs.json] [--min-score 0] [--max-age-days 90]");
     return;
   }
   const config = JSON.parse(await readFile(resolve(args.config), "utf8"));
@@ -228,16 +258,22 @@ async function main() {
   }
 
   const scored = dedupeJobs(jobs).map((job) => ({
-    ...job, matchScore: scoreJob(job, profile), ...rankJob(job, profile), ...classifyJob(job, profile)
+    ...job, ageDays: postingAgeDays(job), matchScore: scoreJob(job, profile),
+    ...rankJob(job, profile), ...classifyJob(job, profile)
   })).filter((job) => job.matchScore >= minScore);
-  const eligibleJobs = scored.filter((job) => job.status === "eligible").sort((a, b) => b.rankScore - a.rankScore || b.matchScore - a.matchScore);
-  const reviewJobs = scored.filter((job) => job.status === "review").sort((a, b) => b.matchScore - a.matchScore);
+  const ageGroups = partitionJobsByAge(scored, args.maxAgeDays);
+  const currentJobs = [...ageGroups.recent, ...ageGroups.unknown];
+  const eligibleJobs = currentJobs.filter((job) => job.status === "eligible")
+    .sort((a, b) => b.rankScore - a.rankScore || (a.ageDays ?? Infinity) - (b.ageDays ?? Infinity));
+  const reviewJobs = currentJobs.filter((job) => job.status === "review")
+    .sort((a, b) => b.matchScore - a.matchScore || (a.ageDays ?? Infinity) - (b.ageDays ?? Infinity));
   const output = {
-    generatedAt: new Date().toISOString(), profile: args.profile, minScore,
+    generatedAt: new Date().toISOString(), profile: args.profile, minScore, maxAgeDays: args.maxAgeDays,
     totalDiscovered: jobs.length, totalUnique: dedupeJobs(jobs).length,
     totalEligible: eligibleJobs.length, totalNeedsReview: reviewJobs.length,
+    totalStale: ageGroups.stale.length,
     totalExcluded: scored.filter((job) => job.status === "excluded").length,
-    errors, jobs: eligibleJobs, reviewJobs,
+    errors, jobs: eligibleJobs, reviewJobs, staleJobs: ageGroups.stale,
   };
   const outputPath = resolve(args.out);
   await mkdir(dirname(outputPath), { recursive: true });
