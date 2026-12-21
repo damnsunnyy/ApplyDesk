@@ -34,12 +34,12 @@ Ranking preferences are separate from eligibility. The example profiles give a s
 Run discovery locally after copying `job-sources.example.json` to `job-sources.json` and adjusting the employer-board list:
 
 ```bash
-node scripts/job-sources.mjs --profile data-science --out data/discovered-jobs.json
-node scripts/job-sources.mjs --profile software-development --out data/software-jobs.json
+node scripts/job-sources.mjs --profile data-science --out data/discovered-jobs.json --max-age-days 90
+node scripts/job-sources.mjs --profile software-development --out data/software-jobs.json --max-age-days 90
 npm test
 ```
 
-The discovery runner only reads public job-board feeds and writes a local JSON result. It does not submit applications.
+The discovery runner only reads public job-board feeds and writes a local JSON result. It does not submit applications. The optional `--max-age-days` filter separates older postings into `staleJobs`; postings without a trustworthy date remain available instead of being silently discarded.
 
 ## Quick Start: Wellfound Auto-Apply
 
