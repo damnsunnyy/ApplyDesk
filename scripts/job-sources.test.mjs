@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyJob, dedupeJobs, rankJob, scoreJob } from "./job-sources.mjs";
+import { classifyJob, dedupeJobs, rankJob, scoreJob, postingAgeDays, partitionJobsByAge } from "./job-sources.mjs";
 
 test("scores role and skill matches", () => {
   const score = scoreJob({ title: "Frontend Developer", description: "React and JavaScript" }, {
@@ -78,4 +78,31 @@ test("does not promote generic remote jobs into India-eligible results", () => {
   const job = { title: "Software Engineer Intern", location: "Remote", description: "Work from anywhere. JavaScript." };
   assert.equal(classifyJob(job, profile).status, "review");
   assert.equal(rankJob(job, profile).preferenceScore, 0);
+});
+
+
+test("posting age handles ISO dates, epoch milliseconds, missing and future dates", () => {
+  const now = Date.parse("2026-12-21T12:00:00.000Z");
+  assert.equal(postingAgeDays({ publishedAt: "2026-12-20T12:00:00.000Z" }, now), 1);
+  assert.equal(postingAgeDays({ publishedAt: now - 3 * 86_400_000 }, now), 3);
+  assert.equal(postingAgeDays({ publishedAt: null }, now), null);
+  assert.equal(postingAgeDays({ publishedAt: "2027-01-01T00:00:00.000Z" }, now), null);
+});
+
+test("age filter separates stale roles but preserves unknown dates", () => {
+  const now = Date.parse("2026-12-21T12:00:00.000Z");
+  const jobs = [
+    { id: "fresh", publishedAt: "2026-12-20T12:00:00.000Z" },
+    { id: "stale", publishedAt: "2026-10-01T12:00:00.000Z" },
+    { id: "unknown", publishedAt: null },
+  ];
+  const result = partitionJobsByAge(jobs, 30, now);
+  assert.deepEqual(result.recent.map((job) => job.id), ["fresh"]);
+  assert.deepEqual(result.stale.map((job) => job.id), ["stale"]);
+  assert.deepEqual(result.unknown.map((job) => job.id), ["unknown"]);
+});
+
+test("age filter is a no-op when no maximum age is configured", () => {
+  const jobs = [{ id: "old", publishedAt: "2020-01-01T00:00:00.000Z" }];
+  assert.deepEqual(partitionJobsByAge(jobs, null).recent, jobs);
 });
